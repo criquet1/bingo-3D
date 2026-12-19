@@ -97,6 +97,7 @@ function majTextesBoutons() {
   $('btn-voix').classList.toggle('actif', reglages.voix);
   $('btn-reset').textContent = t('reset');
   $('btn-langue').textContent = t('autreLangue');
+  $('btn-installer').textContent = t('installer');
 }
 
 function majTextes() {
@@ -307,6 +308,25 @@ fondPlateau.addEventListener('click', () => basculerPlateau(false));
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && plateauGrand()) basculerPlateau(false);
 });
+
+/* ---------- Installation comme application (PWA) : fonctionne ensuite sans internet ---------- */
+let invitationInstall = null;
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();                       // on affiche notre propre bouton dans le menu
+  invitationInstall = e;
+  $('btn-installer').hidden = false;
+});
+$('btn-installer').addEventListener('click', async () => {
+  if (!invitationInstall) return;
+  invitationInstall.prompt();
+  await invitationInstall.userChoice;
+  invitationInstall = null;
+  $('btn-installer').hidden = true;
+});
+addEventListener('appinstalled', () => { $('btn-installer').hidden = true; });
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
 
 // pour les tests et le débogage dans la console du navigateur
 window.__bingo = { machine, tirer };
