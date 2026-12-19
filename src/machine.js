@@ -92,6 +92,7 @@ export function creerMachine(conteneur, surClic) {
   soleil.position.set(5, 9, 7);
   scene.add(soleil);
 
+  let ancienneDistAuto = 0;
   function redim() {
     const w = conteneur.clientWidth || 640;
     const h = conteneur.clientHeight || 520;
@@ -102,7 +103,13 @@ export function creerMachine(conteneur, surClic) {
     const demi = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const dV = 9.7 / (2 * demi);
     const dH = 6.8 / (2 * demi * camera.aspect);
-    camera.position.sub(controles.target).setLength(Math.max(dV, dH)).add(controles.target);
+    // on garde le zoom choisi par la joueuse : on ne remet pas la caméra à sa distance d'origine à chaque changement de taille
+    const distAuto = Math.max(dV, dH);
+    const actuelle = camera.position.distanceTo(controles.target);
+    const rapport = ancienneDistAuto ? actuelle / ancienneDistAuto : 1;
+    ancienneDistAuto = distAuto;
+    const nouvelle = THREE.MathUtils.clamp(distAuto * rapport, controles.minDistance, controles.maxDistance);
+    camera.position.sub(controles.target).setLength(nouvelle).add(controles.target);
   }
   new ResizeObserver(redim).observe(conteneur);
   redim();

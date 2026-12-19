@@ -3,6 +3,7 @@
   --or: #f5b301;
 }
 * { box-sizing: border-box; }
+html { scrollbar-gutter: stable; }   /* la place de la barre de défilement est toujours réservée : la taille de la scène ne bouge plus quand une animation dépasse un instant */
 
 body {
   margin: 0;
@@ -220,7 +221,7 @@ main { display: grid; grid-template-columns: minmax(0, 900px) 400px; justify-con
 @media (min-width: 1001px) {
   body { padding: 12px 64px; }
   main {
-    --haut: calc(100vh - 24px - 130px);          /* place pour le menu du bas quand il est visible */
+    --haut: calc(100vh - 24px - 130px - 50px);          /* place pour le menu du bas quand il est visible */
     --taille: clamp(30px, calc((var(--haut) - 120px) / 16.2), 100px);   /* taille d'une case */
     max-width: none;
     height: calc(100vh - 24px);
@@ -232,10 +233,45 @@ main { display: grid; grid-template-columns: minmax(0, 900px) 400px; justify-con
   #scene { grid-column: 2; grid-row: 1; }
   #boutons { grid-column: 2; grid-row: 2; }
   .aide { grid-column: 2; grid-row: 3; }
-  body.menu-cache main { --haut: calc(100vh - 24px); }
+  body.menu-cache main { --haut: calc(100vh - 24px - 50px); }
   #scene { min-height: 0; }
   #panneau { width: calc(var(--taille) * 6 + 66px); }
   .case { width: var(--taille); font-size: calc(var(--taille) * .36); }
   .case.sortie b { font-size: calc(var(--taille) * .32); }
   .lettre-rangee { width: calc(var(--taille) * 1.2); height: calc(var(--taille) * 1.2); font-size: calc(var(--taille) * .6); }
 }
+
+/* ---- Plateau agrandi au centre de l'écran (clic sur le plateau) ---- */
+#zone-tableau { cursor: zoom-in; }
+.fond-plateau { display: none; position: fixed; inset: 0; z-index: 39; background: rgba(0,0,0,.62); cursor: zoom-out; }
+body.plateau-grand .fond-plateau { display: block; }
+body.plateau-grand #zone-tableau {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 40;
+  --taille: clamp(20px, calc((100vw - 140px) / 16.4), 100px);   /* le plateau agrandi est horizontal : sa taille dépend de la largeur */
+  width: calc(var(--taille) * 16.2 + 100px);
+  max-width: 96vw;
+  cursor: zoom-out;
+}
+body.plateau-grand #tableau { background: rgba(28,22,60,.97); box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+
+/* plateau agrandi : une rangée par lettre (B, I, N, G, O), les 15 numéros en largeur */
+body.plateau-grand #progres { display: none; }
+body.plateau-grand .grille { grid-template-columns: calc(var(--taille) * 1.2) repeat(15, var(--taille)); gap: 10px 4px; justify-items: center; }
+body.plateau-grand .lettre-rangee {
+  grid-column: 1; grid-row: calc(var(--i) + 1);
+  width: calc(var(--taille) * 1.2); height: calc(var(--taille) * 1.2);
+  font-size: calc(var(--taille) * .6); margin: 0;
+}
+body.plateau-grand .case {
+  grid-column: calc(var(--lig) + 2); grid-row: calc(var(--col) + 1);
+  width: var(--taille); font-size: calc(var(--taille) * .36);
+}
+body.plateau-grand .case.sortie b { font-size: calc(var(--taille) * .32); }
+
+/* ---- Petit message sous le plateau : « Clique sur le plateau pour l'agrandir » ---- */
+#invite-plateau {
+  display: block; width: fit-content; max-width: 100%; margin: 12px auto 0; padding: 9px 20px; border-radius: 22px;
+  background: rgba(0,0,0,.5); font-size: 18px; font-weight: bold; white-space: nowrap;
+  pointer-events: none; animation: clignote 1.8s ease-in-out infinite;
+}
+body.plateau-grand #invite-plateau, body.menu-cache #invite-plateau { display: none; }

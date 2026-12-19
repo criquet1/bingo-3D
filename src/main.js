@@ -7,6 +7,7 @@ import { creerMachine } from './machine.js';
 
 const $ = id => document.getElementById(id);
 const attendre = ms => new Promise(r => setTimeout(r, ms));
+const plateauGrand = () => document.body.classList.contains('plateau-grand');
 
 /* ========== Décor : bulles ========== */
 for (let i = 0; i < 14; i++) {
@@ -20,7 +21,7 @@ for (let i = 0; i < 14; i++) {
 }
 
 /* ========== État du jeu ========== */
-const machine = creerMachine($('scene'), () => tirer());   // un clic sur le boulier lance le tirage
+const machine = creerMachine($('scene'), () => { if (!plateauGrand()) tirer(); });   // un clic sur le boulier lance le tirage
 let restantes = [];
 let tirees = [];
 let occupe = false;
@@ -57,6 +58,8 @@ function construireTableau() {
       c.innerHTML = '<b>' + n + '</b>';
       c.style.setProperty('--c', COULEURS[LETTRES[col]]);
       c.style.setProperty('--k', r * 5 + col);
+      c.style.setProperty('--col', col);   // pour le plateau agrandi (rangées horizontales)
+      c.style.setProperty('--lig', r);
       c.addEventListener('animationend', e => {
         if (e.animationName === 'apparait') c.classList.remove('entree');
       });
@@ -100,6 +103,7 @@ function majTextes() {
   document.documentElement.lang = langue();
   document.title = t('titre');
   $('invite').textContent = t('invite');
+  $('invite-plateau').textContent = t('invitePlateau');
   $('astuce-m').textContent = t('astuceM');
   $('aide').textContent = t('aide');
   majTextesBoutons();
@@ -271,7 +275,7 @@ $('btn-langue').addEventListener('click', () => {
 
 // touche M (ou clic sur l'étiquette en haut du boulier) : cache ou montre le petit menu du bas et le texte d'aide
 function basculerMenu() {
-  if (document.querySelector('.fond-dialogue')) return;   // pas pendant une boîte de confirmation
+  if (document.querySelector('.fond-dialogue') || plateauGrand()) return;   // pas pendant une boîte de confirmation ni quand le plateau est agrandi
   document.body.classList.toggle('menu-cache');
 }
 addEventListener('keydown', e => {
@@ -281,10 +285,27 @@ addEventListener('keydown', e => {
 $('astuce-m').addEventListener('click', basculerMenu);
 
 addEventListener('keydown', e => {
+  if (e.code === 'Space' && plateauGrand()) { e.preventDefault(); return; }   // plateau agrandi : la barre d'espacement ne fait rien
   if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
     e.preventDefault();
     tirer();
   }
+});
+
+/* ---------- Plateau agrandi au centre de l'écran (clic sur le plateau) ---------- */
+const fondPlateau = document.createElement('div');
+fondPlateau.className = 'fond-plateau';
+document.querySelector('main').appendChild(fondPlateau);
+
+function basculerPlateau(ouvert) {
+  if (document.querySelector('.fond-dialogue')) return;
+  document.body.classList.toggle('plateau-grand', ouvert);
+  if (ouvert && document.activeElement) document.activeElement.blur();   // pour que la barre d'espacement ne « clique » aucun bouton
+}
+$('zone-tableau').addEventListener('click', () => basculerPlateau(!plateauGrand()));
+fondPlateau.addEventListener('click', () => basculerPlateau(false));
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && plateauGrand()) basculerPlateau(false);
 });
 
 // pour les tests et le débogage dans la console du navigateur

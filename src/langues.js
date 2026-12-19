@@ -5,6 +5,7 @@ const TEXTES = {
   en: {
     titre: '3D Bingo Cage – Free Online Bingo Ball Draw',
     invite: '👆 Click the cage to draw a ball',
+    invitePlateau: '🔍 Click the board to enlarge it',
     auto: '⏱️ Auto draw',
     autoOui: '⏱️ Auto: on',
     son: '🔊 Sound',
@@ -27,6 +28,7 @@ const TEXTES = {
   fr: {
     titre: 'Boulier de bingo 3D – Tirage de boules en ligne',
     invite: '👆 Clique sur le boulier pour tirer une boule',
+    invitePlateau: '🔍 Clique sur le plateau pour l\'agrandir',
     auto: '⏱️ Tirage auto',
     autoOui: '⏱️ Auto : oui',
     son: '🔊 Son',
