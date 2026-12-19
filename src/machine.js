@@ -314,7 +314,7 @@ export function creerMachine(conteneur, surClic) {
       affichee.mesh.position.y += Math.sin(sec * 2.2) * 0.07;
       affichee.mesh.lookAt(camera.position);
       affichee.halo.position.copy(camera.position).addScaledVector(vTmp, 6.1);
-      affichee.halo.scale.setScalar(5.5 + Math.sin(sec * 3) * 0.4);
+      affichee.halo.scale.setScalar(6.8 + Math.sin(sec * 3) * 0.5);
       affichee.halo.material.rotation += 0.01;
     }
 
@@ -367,7 +367,7 @@ export function creerMachine(conteneur, surClic) {
     const q0 = mesh.quaternion.clone();
     const p1 = mesh.position.clone();
     const s1 = mesh.scale.x;
-    const SF = 2.5;
+    const SF = 3.1;
 
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({
       map: textureRadiale('255,215,100', 0.9), transparent: true, opacity: 0,
@@ -377,13 +377,21 @@ export function creerMachine(conteneur, surClic) {
     halo.scale.setScalar(0.01);
     scene.add(halo);
 
+    // la boule tirée s'affiche toujours PAR-DESSUS les autres boules, même quand on zoome dans le globe
+    mesh.material.depthTest = false;
+    mesh.renderOrder = 10;
+    // le halo est dessiné juste AVANT la boule (donc derrière elle), sans passer par le tri des objets transparents
+    halo.material.transparent = false;
+    halo.material.depthTest = false;
+    halo.renderOrder = 9;
+
     await tween(950, p => {
       const e = ease(p);
       mesh.position.lerpVectors(p1, pd, e);
       mesh.position.y += Math.sin(p * Math.PI) * 1.3;
       mesh.quaternion.copy(q0).slerp(qFin, e);
       mesh.scale.setScalar(s1 + (SF - s1) * e);
-      halo.scale.setScalar(0.01 + 5.5 * e);
+      halo.scale.setScalar(0.01 + 6.8 * e);
       halo.material.opacity = 0.5 * e;
     });
 

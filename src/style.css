@@ -215,3 +215,27 @@ main { display: grid; grid-template-columns: minmax(0, 900px) 400px; justify-con
   background: rgba(0,0,0,.45); opacity: .85;
 }
 #astuce-m:hover:not(:disabled) { opacity: 1; background: rgba(0,0,0,.65); transform: none; }
+
+/* ---- Grand écran : le boulier et le plateau remplissent toute la hauteur de la fenêtre ---- */
+@media (min-width: 1001px) {
+  body { padding: 12px 64px; }
+  main {
+    --haut: calc(100vh - 24px - 130px);          /* place pour le menu du bas quand il est visible */
+    --taille: clamp(30px, calc((var(--haut) - 120px) / 16.2), 100px);   /* taille d'une case */
+    max-width: none;
+    height: calc(100vh - 24px);
+    grid-template-columns: auto minmax(0, 1fr);   /* plateau à gauche, boulier à droite */
+    grid-template-rows: 1fr auto auto;
+    gap: 0 20px;
+  }
+  #panneau { grid-column: 1; grid-row: 1; }
+  #scene { grid-column: 2; grid-row: 1; }
+  #boutons { grid-column: 2; grid-row: 2; }
+  .aide { grid-column: 2; grid-row: 3; }
+  body.menu-cache main { --haut: calc(100vh - 24px); }
+  #scene { min-height: 0; }
+  #panneau { width: calc(var(--taille) * 6 + 66px); }
+  .case { width: var(--taille); font-size: calc(var(--taille) * .36); }
+  .case.sortie b { font-size: calc(var(--taille) * .32); }
+  .lettre-rangee { width: calc(var(--taille) * 1.2); height: calc(var(--taille) * 1.2); font-size: calc(var(--taille) * .6); }
+}
